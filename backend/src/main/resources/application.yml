@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: joingreen-api
+
+server:
+  servlet:
+    context-path: /api # base da API: /api
