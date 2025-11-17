@@ -12,6 +12,9 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import br.com.joingreen.exception.BusinessException;
+import br.com.joingreen.exception.NotFoundException;
+
 @Service
 public class SolicitacaoService {
 
@@ -65,7 +68,8 @@ public class SolicitacaoService {
         validarDonoResidencial(usuarioLogado, solicitacao);
 
         if (solicitacao.getStatus() != StatusSolicitacao.AGUARDANDO) {
-            throw new RuntimeException("Só é possível atualizar solicitações com status AGUARDANDO.");
+            // throw new RuntimeException("Só é possível atualizar solicitações com status AGUARDANDO.");
+            throw new BusinessException("Só é possível atualizar solicitações com status AGUARDANDO.");
         }
 
         solicitacao.setDataAgendada(dto.getDataAgendada());
@@ -95,7 +99,8 @@ public class SolicitacaoService {
         validarDonoResidencial(usuarioLogado, solicitacao);
 
         if (solicitacao.getStatus() != StatusSolicitacao.AGUARDANDO) {
-            throw new RuntimeException("Só é possível cancelar solicitações com status AGUARDANDO.");
+            // throw new RuntimeException("Só é possível cancelar solicitações com status AGUARDANDO.");
+            throw new BusinessException("Só é possível cancelar solicitações com status AGUARDANDO.");
         }
 
         solicitacao.setStatus(StatusSolicitacao.CANCELADO);
@@ -137,7 +142,8 @@ public class SolicitacaoService {
         SolicitacaoColeta solicitacao = buscarSolcitacaoOuErro(idSolicitacao);
 
         if (solicitacao.getStatus() != StatusSolicitacao.AGUARDANDO) {
-            throw new RuntimeException("Só é possível aceitar solicitações com status AGUARDANDO.");
+            // throw new RuntimeException("Só é possível aceitar solicitações com status AGUARDANDO.");
+            throw new BusinessException("Só é possível aceitar solicitações com status AGUARDANDO.");
         }
 
         solicitacao.setColetor(usuarioColetor);
@@ -156,7 +162,8 @@ public class SolicitacaoService {
         validarColetorResponsavel(usuarioColetor, solicitacao);
 
         if (solicitacao.getStatus() != StatusSolicitacao.COLETADO) {
-            throw new RuntimeException("Só é possível finalizar coletas com status COLETADO.");
+            // throw new RuntimeException("Só é possível finalizar coletas com status COLETADO.");
+            throw new BusinessException("Só é possível finalizar coletas com status COLETADO.");
         }
 
         if (request != null &&
@@ -221,21 +228,27 @@ public class SolicitacaoService {
     // Helpers internos
     // -------------------------
 
+    // private SolicitacaoColeta buscarSolcitacaoOuErro(Long id) {
+    //     return solicitacaoColetaRepository.findById(id)
+    //             .orElseThrow(() -> new RuntimeException("Solicitação não encontrada. ID=" + id));
+    // }
     private SolicitacaoColeta buscarSolcitacaoOuErro(Long id) {
         return solicitacaoColetaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Solicitação não encontrada. ID=" + id));
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada. ID=" + id));
     }
 
     private void validarDonoResidencial(Usuario usuarioLogado, SolicitacaoColeta solicitacao) {
         if (!solicitacao.getUsuarioResidencial().getId().equals(usuarioLogado.getId())) {
-            throw new RuntimeException("Solicitação não pertence ao usuário logado.");
+            // throw new RuntimeException("Solicitação não pertence ao usuário logado.");
+            throw new BusinessException("Solicitação não pertence ao usuário logado.");
         }
     }
 
     private void validarColetorResponsavel(Usuario coletor, SolicitacaoColeta solicitacao) {
         if (solicitacao.getColetor() == null ||
                 !solicitacao.getColetor().getId().equals(coletor.getId())) {
-            throw new RuntimeException("Coleta não atribuída ao coletor logado.");
+            // throw new RuntimeException("Coleta não atribuída ao coletor logado.");
+            throw new BusinessException("Coleta não atribuída ao coletor logado.");
         }
     }
 

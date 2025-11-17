@@ -16,6 +16,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.joingreen.exception.BusinessException;
+import br.com.joingreen.exception.NotFoundException;
+
 @Service
 public class UsuarioService {
 
@@ -34,12 +37,20 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioResponseDTO criarUsuarioResidencial(UsuarioCreateDTO dto) {
+        // if (usuarioRepository.existsByNomeDeUsuario(dto.getNomeDeUsuario())) {
+        //     throw new RuntimeException("Nome de usuário já está em uso.");
+        // }
+
+        // if (dto.getSenha() == null || dto.getSenha().length() < 10) {
+        //     throw new RuntimeException("Senha deve ter pelo menos 10 caracteres.");
+        // }
+
         if (usuarioRepository.existsByNomeDeUsuario(dto.getNomeDeUsuario())) {
-            throw new RuntimeException("Nome de usuário já está em uso.");
+            throw new BusinessException("Nome de usuário já está em uso.");
         }
 
         if (dto.getSenha() == null || dto.getSenha().length() < 10) {
-            throw new RuntimeException("Senha deve ter pelo menos 10 caracteres.");
+            throw new BusinessException("Senha deve ter pelo menos 10 caracteres.");
         }
 
         Endereco endereco = mapToEndereco(dto.getEndereco());
@@ -62,7 +73,9 @@ public class UsuarioService {
         if (authentication != null && authentication.getPrincipal() instanceof UsuarioDetails usuarioDetails) {
             return usuarioDetails.getUsuario();
         }
-        throw new RuntimeException("Usuário não autenticado.");
+        // throw new RuntimeException("Usuário não autenticado.");
+        throw new BusinessException("Usuário não autenticado.");
+
     }
 
     // Mapeamentos internos
